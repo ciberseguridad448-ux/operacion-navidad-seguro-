@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Navidad Segura · Control de Puestos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✅</text></svg>">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f5f7;--card:#fff;--text:#1a1d21;--muted:#6b7280;--line:#e3e6ea;--ok:#16a34a;--okbg:#dcfce7;--pend:#b45309;--pendbg:#fef3c7;--accent:#1d4ed8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b2026;--text:#eef0f3;--muted:#9aa3ae;--line:#2c333b;--ok:#4ade80;--okbg:#14391f;--pend:#fbbf24;--pendbg:#3b2a0a;--accent:#60a5fa}}
+:root[data-theme="dark"]{--bg:#111418;--card:#1b2026;--text:#eef0f3;--muted:#9aa3ae;--line:#2c333b;--ok:#4ade80;--okbg:#14391f;--pend:#fbbf24;--pendbg:#3b2a0a;--accent:#60a5fa}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:6px 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{font-size:24px}.stat small{display:block;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .25s}
+.tabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:20px;padding:8px 13px;font-size:14px}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.p{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.p h3{margin:0 0 10px;font-size:15px}
+.p h3 span{color:var(--muted);font-weight:500;margin-right:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t{border:0;border-radius:10px;padding:11px 8px;font-size:14px;font-weight:600;background:var(--pendbg);color:var(--pend);min-height:44px}
+.t.ok{background:var(--okbg);color:var(--ok)}
+.t small{display:block;font-weight:500;font-size:11px;opacity:.8}
+.acts{display:flex;gap:8px;margin:16px 0}
+.acts button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:12px;font-size:14px;font-weight:600}
+.acts .main{background:var(--accent);color:#fff;border-color:var(--accent)}
+textarea{width:100%;height:240px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);padding:10px;font:13px/1.4 ui-monospace,monospace;display:none}
+.msg{color:var(--muted);font-size:13px;min-height:18px}
+.empty{text-align:center;color:var(--muted);padding:24px}
+h2{font-size:17px;margin:22px 0 8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+summary{font-size:14px;font-weight:600}
+summary small{display:block;color:var(--muted);font-weight:500}
+details pre{white-space:pre-wrap;font:13px/1.4 ui-monospace,monospace;margin:10px 0}
+details button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600}
+.cfg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.cfg label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:6px 0 3px}
+.cfg input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);padding:10px;font-size:15px}
+.shifts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.shifts button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 6px;font-size:15px;font-weight:700}
+.shifts button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.shifts small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.tl{font-size:13px;color:var(--muted);margin-top:8px}
+.link{border:0;background:none;color:var(--accent);font-size:13px;font-weight:600;padding:6px 0}
+.cfg select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);padding:10px;font-size:15px}
+.btn{width:100%;margin-top:10px;border:0;background:var(--accent);color:#fff;border-radius:10px;padding:12px;font-size:15px;font-weight:700}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pr b{display:block}.pr small{display:block;color:var(--muted)}
+.pr .row{margin-top:8px}
+.pr .row button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:9px;font-size:13px;font-weight:600}
+.pr .row button.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.dr{position:fixed;inset:0;z-index:50;display:none}
+.dr.open{display:block}
+.back{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(100%,480px);background:var(--bg);box-shadow:-4px 0 20px rgba(0,0,0,.3);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);animation:sl .2s ease-out}
+@keyframes sl{from{transform:translateX(100%)}to{transform:none}}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.ph b{font-size:17px}
+.ph button{border:0;background:var(--bg);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:18px}
+.pb{overflow-y:auto;padding:14px;flex:1}
+body.lock{overflow:hidden}
+
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0;margin:4px 0}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:8px 2px;font-size:18px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+.seg button span{font-size:11px;font-weight:600}
+.seg button b{font-size:13px}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+.sh b{font-size:17px}.sh span{color:var(--muted);font-size:14px}
+.miss{font-size:13px;color:var(--pend);background:var(--pendbg);border-radius:10px;padding:8px 10px;margin:10px 0}
+.miss.done{color:var(--ok);background:var(--okbg)}
+.pu{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pu.ok{border-color:var(--ok)}
+.pn{font-size:14px;font-weight:600;flex:1;min-width:0}
+.pn span{color:var(--muted);font-weight:500;margin-right:4px}
+.pu .t{flex:none;width:150px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Operación Navidad Segura</h1><div class="msg" style="margin:-6px 0 10px">San Miguelito · Control de puestos</div>
+<div class="cfg">
+ <label for="fdate">FECHA</label><input id="fdate" type="date">
+ <div class="shifts" id="shifts">
+  <button data-s="D">☀️ Día<small>06:00 – 18:00</small></button>
+  <button data-s="N">🌙 Noche<small>18:00 – 06:00</small></button>
+ </div>
+ <div class="tl" id="tl"></div>
+ <button class="link" id="now">Ir al turno actual</button>
+</div>
+<div class="cfg">
+ <label for="fsup">SUPERVISOR</label><input id="fsup" type="text" placeholder="Nombre y rango" autocomplete="off">
+ <label for="fof">OFICIAL DEL OPERATIVO AERONAVAL</label><input id="fof" type="text" placeholder="Nombre y rango" autocomplete="off">
+</div>
+<div class="seg" id="seg">
+ <button data-v="r">🔄<span>Relevo</span><b id="cr">0/16</b></button>
+ <button data-v="c">🍽️<span>Comida</span><b id="cc">0/16</b></button>
+ <button data-v="p">🛡️<span>Placas</span><b id="cp">0</b></button>
+</div>
+<div id="sec-pu">
+ <div class="sh"><div><b id="sTitle"></b> <span id="sCount"></span></div><button class="link" id="flt">Solo los que faltan</button></div>
+ <div class="bar"><i id="sBar"></i></div>
+ <div class="miss" id="miss"></div>
+ <div id="list"></div>
+</div>
+<div id="sec-p" hidden>
+<div class="cfg">
+ <label for="pn">UNIDAD / NOMBRE Y RANGO</label><input id="pn" type="text" placeholder="Nombre y rango" autocomplete="off">
+ <label for="pp">PUESTO</label><select id="pp"></select>
+ <label for="ps">N.º DE PLACA / SERIE (opcional)</label><input id="ps" type="text" autocomplete="off">
+ <button class="btn" id="padd">Agregar a la lista</button>
+</div>
+<div id="plist"></div>
+<div class="acts"><button class="main" id="prep">Generar lista final</button></div>
+<textarea id="pta" readonly></textarea>
+<div class="msg" id="pmsg"></div>
+</div>
+<div class="msg" id="live"></div>
+<div id="sec-rep">
+<div class="acts">
+ <button class="main" id="rep">Generar reporte</button>
+ <button id="rst">Reiniciar turno</button>
+</div>
+<div class="msg" id="msg"></div>
+<textarea id="ta" readonly></textarea></div>
+
+<h2>Historial de reportes</h2>
+<div id="hist"><div class="empty">Aún no hay reportes guardados</div></div>
+</div>
+<script type="module">
+// ===== PEGA AQUÍ LOS DATOS DE TU PROYECTO DE FIREBASE (cambia cada PEGA_AQUI) =====
+const firebaseConfig = {
+  apiKey: "PEGA_AQUI",
+  authDomain: "PEGA_AQUI",
+  projectId: "PEGA_AQUI",
+  storageBucket: "PEGA_AQUI",
+  messagingSenderId: "PEGA_AQUI",
+  appId: "PEGA_AQUI",
+};
+const isConfigured = () => firebaseConfig.apiKey !== "PEGA_AQUI";
+
+// Firebase se carga aparte: si no se puede cargar, la página igual funciona en modo local
+async function makeDb() {
+  const base = "https://www.gstatic.com/firebasejs/10.14.1/";
+  const A = await import(base + "firebase-app.js");
+  const F = await import(base + "firebase-firestore.js");
+  const fs = F.getFirestore(A.initializeApp(firebaseConfig));
+  const wrapDoc = (s) => ({ exists: s.exists(), data: () => s.data() });
+  return {
+    doc: (p) => {
+      const r = F.doc(fs, p);
+      return {
+        set: (o) => F.setDoc(r, o),
+        delete: () => F.deleteDoc(r),
+        onSnapshot: (next, err) => F.onSnapshot(r, (s) => next(wrapDoc(s)), err),
+      };
+    },
+    collection: (p) => {
+      const c = F.collection(fs, p);
+      return {
+        add: (o) => F.addDoc(c, o),
+        doc: (id) => { const r = F.doc(fs, p, id); return { delete: () => F.deleteDoc(r) }; },
+        onSnapshot: (next, err) => F.onSnapshot(c, next, err),
+        orderBy: (f, d) => ({
+          limit: (n) => ({
+            onSnapshot: (next, err) => F.onSnapshot(F.query(c, F.orderBy(f, d), F.limit(n)), next, err),
+          }),
+        }),
+      };
+    },
+  };
+}
+
+var NAMES=["PUESTO DEL PODEROSO","PUESTO DE LA TERPEL","PUESTO DEL CUARTELITO GIH","PUESTO SEGUNDA DE SANTA LIBRADA","PUESTO DE GENEROSO GUARDIA","PUESTO DE SAMARIA","PUESTO DE ROGELIO SINÁN","PUESTO DE JHOSUANA – C5","PUESTO DE CURUNDUCITO","PUESTO DE MIRADOR ARRIBA","PUESTO LA FULA","PUESTO LA 42","PUESTO LA CECILIA","PUNTO DE NIVER","PUESTO VALLE URRACA","PUESTO DE CHUMICO"];
+var DAYS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+var curDate,curShift,curKey,M={},CFG={sup:"",of:""},H=[],P=[],unL=null,db=null,live=false,filter="all",unP=null,unC=null,ct=null;
+function $(id){return document.getElementById(id)}
+function p2(n){return("0"+n).slice(-2)}
+function ymd(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function dlabel(s){var d=parse(s);return DAYS[d.getDay()]+" "+p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()}
+function nextDay(s){var d=parse(s);d.setDate(d.getDate()+1);return ymd(d)}
+function shiftLabel(sh){return sh==="D"?"DÍA (06:00 – 18:00)":"NOCHE (18:00 – 06:00)"}
+function fmt(t){var d=new Date(t);return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()+" "+p2(d.getHours())+":"+p2(d.getMinutes())}
+function hora(t){if(!t)return"";var d=new Date(t);return " · "+p2(d.getHours())+":"+p2(d.getMinutes())}
+function nowTurno(){var n=new Date(),h=n.getHours();if(h>=6&&h<18)return{d:ymd(n),s:"D"};if(h>=18)return{d:ymd(n),s:"N"};var y=new Date(n);y.setDate(y.getDate()-1);return{d:ymd(y),s:"N"}}
+function note(t){$("msg").textContent=t;var p=$("pmsg");if(p)p.textContent=t}
+function get(i){return M["p"+(i+1)]||{r:false,c:false,rt:0,ct:0}}
+function localSave(){try{localStorage.setItem("pt1-"+curKey,JSON.stringify({M:M,C:CFG,P:P}))}catch(e){}}
+function localLoad(){try{var v=JSON.parse(localStorage.getItem("pt1-"+curKey));if(v){M=v.M||{};P=v.P||[];CFG=v.C||{sup:"",of:""}}}catch(e){}}
+function setDoc(i,obj){
+ var id="p"+(i+1);M[id]=obj;render();
+ if(db){db.doc("turnos/"+curKey+"/puestos/"+id).set(obj).catch(function(){note("No se pudo guardar. Revisa tu conexión o tu permiso de edición.")})}
+ else localSave();
+}
+var seg="r",onlyPend=false;
+var SEGS={r:{k:"r",t:"rt",y:"Relevado",n:"Por relevar",ic:"🔄",nm:"Relevo"},c:{k:"c",t:"ct",y:"Comida entregada",n:"Sin comida",ic:"🍽️",nm:"Comida"}};
+function cnt(k){var n=0;for(var i=0;i<16;i++)if(get(i)[k])n++;return n}
+function short(nm){return nm.replace(/^(PUESTO|PUNTO)\s+(?:(?:DEL|DE LA|DE|LA)\s+)?/,"")}
+function render(){
+ $("cr").textContent=cnt("r")+"/16";$("cc").textContent=cnt("c")+"/16";
+ $("live").textContent=live?"🟢 En vivo: todos ven los mismos cambios":"⚪ Modo local: solo en este teléfono";
+ var isP=seg==="p";
+ $("sec-pu").hidden=isP;$("sec-p").hidden=!isP;$("sec-rep").hidden=isP;
+ [].forEach.call($("seg").children,function(b){b.classList.toggle("on",b.dataset.v===seg)});
+ if(isP)return;
+ var S=SEGS[seg],done=cnt(S.k),h="",miss=[];
+ $("sTitle").textContent=S.ic+" "+S.nm;$("sCount").textContent=done+" de 16";
+ $("sBar").style.width=(done/16*100)+"%";
+ for(var i=0;i<16;i++){
+  var s=get(i),ok=!!s[S.k];
+  if(!ok)miss.push(short(NAMES[i]));
+  if(onlyPend&&ok)continue;
+  h+='<div class="pu'+(ok?' ok':'')+'"><div class="pn"><span>'+(i+1)+'.</span>'+NAMES[i]+'</div><button class="t'+(ok?' ok':'')+'" data-k="'+S.k+'" data-i="'+i+'">'+(ok?'✅ '+S.y:'⏳ '+S.n)+'<small>'+(ok&&s[S.t]?hora(s[S.t]).slice(3):'')+'</small></button></div>';
+ }
+ $("list").innerHTML=h||'<div class="empty">✅ Todos al día en '+S.nm+'</div>';
+ $("miss").className="miss"+(miss.length?"":" done");
+ $("miss").textContent=miss.length?("Faltan ("+miss.length+"): "+miss.join(" · ")):"✅ Completo: no falta ninguno";
+ $("flt").textContent=onlyPend?"Mostrar todos":"Solo los que faltan";
+}
+function turnoUI(){
+ $("fdate").value=curDate;
+ [].forEach.call($("shifts").children,function(b){b.classList.toggle("on",b.dataset.s===curShift)});
+ $("tl").textContent=curShift==="D"?("Turno de día: "+dlabel(curDate)+", de 06:00 a 18:00"):("Turno de noche: "+dlabel(curDate)+" 18:00 hasta "+dlabel(nextDay(curDate))+" 06:00");
+}
+function cfgShow(){var a=$("fsup"),b=$("fof");if(document.activeElement!==a)a.value=CFG.sup||"";if(document.activeElement!==b)b.value=CFG.of||""}
+function cfgChange(){
+ var k=curKey;CFG={sup:$("fsup").value.trim(),of:$("fof").value.trim()};
+ clearTimeout(ct);
+ ct=setTimeout(function(){
+  if(db){db.doc("turnos/"+k+"/config/operativo").set({sup:CFG.sup,of:CFG.of}).catch(function(){note("No se pudo guardar el nombre.")})}
+  else localSave();
+ },500);
+}
+function subTurno(){
+ var k=curKey,timer;subPl(k);timer=setTimeout(function(){note("Conectando… si no carga, revisa tu internet.")},10000);
+ unP=db.collection("turnos/"+k+"/puestos").onSnapshot(function(snap){
+  if(k!==curKey)return;clearTimeout(timer);live=true;M={};
+  snap.docs.forEach(function(d){M[d.id]=d.data()});note("");render();
+ },function(){clearTimeout(timer);live=false;note("Sin conexión al tablero compartido.");render()});
+ unC=db.doc("turnos/"+k+"/config/operativo").onSnapshot(function(s){
+  if(k!==curKey)return;
+  if(s.exists){var d=s.data();CFG={sup:d.sup||"",of:d.of||""}}else CFG={sup:"",of:""};
+  cfgShow();
+ },function(){});
+}
+function switchTurno(d,s){
+ curDate=d;curShift=s;curKey=d+"-"+s;
+ if(unP)unP();if(unC)unC();if(unL)unL();unP=unC=unL=null;
+ M={};P=[];CFG={sup:"",of:""};live=false;
+ if(!db)localLoad();
+ turnoUI();cfgShow();render();renderPl();
+ if(db)subTurno();
+}
+function report(){
+ var a="*PUESTOS RELEVADOS*\n\n",c="\n*COMIDA ENTREGADA*\n\n";
+ for(var i=0;i<16;i++){var s=get(i);a+="*"+(i+1)+". "+NAMES[i]+"*"+(s.r?" ✅":"")+"\n";c+="*"+(i+1)+". "+NAMES[i]+"*"+(s.c?" ✅":"")+"\n"}
+ var hd="*OPERACIÓN NAVIDAD SEGURA – SAN MIGUELITO*\n*FECHA:* "+dlabel(curDate)+"\n*TURNO:* "+shiftLabel(curShift)+"\n*SUPERVISOR:* "+(CFG.sup||"—")+"\n*OFICIAL DEL OPERATIVO AERONAVAL:* "+(CFG.of||"—")+"\n\n";
+ return hd+a+c;
+}
+function saveRep(txt){
+ var nr=0,nc=0;for(var i=0;i<16;i++){var s=get(i);if(s.r)nr++;if(s.c)nc++}
+ var o={t:Date.now(),d:curDate,s:curShift,r:nr,c:nc,txt:txt,sup:CFG.sup,of:CFG.of};
+ if(db){db.collection("reportes").add(o).then(function(){note("Reporte guardado en el historial.")},function(){note("No se pudo guardar el reporte.")})}
+ else{H.unshift(o);try{localStorage.setItem("puestos-rep-v1",JSON.stringify(H))}catch(e){}renderHist();note("Reporte guardado en el historial.")}
+}
+function renderHist(){
+ var box=$("hist");box.textContent="";
+ var L=H.slice().sort(function(a,b){return b.t-a.t});
+ if(!L.length){var e=document.createElement("div");e.className="empty";e.textContent="Aún no hay reportes guardados";box.appendChild(e);return}
+ L.forEach(function(o){
+  var d=document.createElement("details"),sm=document.createElement("summary"),sg=document.createElement("small"),pr=document.createElement("pre"),bt=document.createElement("button");
+  sm.textContent=(o.tp==="placas"?"🛡️ Placas · ":"")+(o.d?(dlabel(String(o.d))+" · "+(o.s==="D"?"☀️ Día":"🌙 Noche")):fmt(o.t));
+  sg.textContent="Guardado "+fmt(o.t)+(o.tp==="placas"?" · Con placas: "+o.r:" · Relevados "+o.r+"/16"+(o.c!=null?" · Comida "+o.c+"/16":""))+(o.sup?" · Sup. "+o.sup:"")+(o.of?" · Aeronaval: "+o.of:"");
+  sm.appendChild(sg);pr.textContent=o.txt;bt.textContent="Copiar";
+  bt.onclick=function(){try{navigator.clipboard.writeText(o.txt).then(function(){note("Reporte copiado.")},function(){note("Mantén presionado el texto para copiarlo.")})}catch(x){note("Mantén presionado el texto para copiarlo.")}};
+  var dl=document.createElement("button"),arm=false;dl.textContent="Eliminar";dl.style.marginLeft="8px";dl.style.color="#dc2626";
+  dl.onclick=function(){if(!arm){arm=true;dl.textContent="Toca otra vez para eliminar";setTimeout(function(){arm=false;dl.textContent="Eliminar"},3000);return}delRep(o)};
+  d.appendChild(sm);d.appendChild(pr);d.appendChild(bt);d.appendChild(dl);box.appendChild(d);
+ });
+}
+function delRep(o){
+ if(db&&o._id){db.collection("reportes").doc(o._id).delete().then(function(){note("Reporte eliminado.")},function(){note("No se pudo eliminar el reporte.")})}
+ else{H=H.filter(function(x){return x!==o});try{localStorage.setItem("puestos-rep-v1",JSON.stringify(H))}catch(e){}renderHist();note("Reporte eliminado.")}
+}
+function hdr(){return "*OPERACIÓN NAVIDAD SEGURA – SAN MIGUELITO*\n*FECHA:* "+dlabel(curDate)+"\n*TURNO:* "+shiftLabel(curShift)+"\n*SUPERVISOR:* "+(CFG.sup||"—")+"\n*OFICIAL DEL OPERATIVO AERONAVAL:* "+(CFG.of||"—")+"\n\n"}
+function plSorted(){return P.slice().sort(function(a,b){return(a.t||0)-(b.t||0)})}
+function plPuesto(o){return(o.p>=0&&NAMES[o.p])?NAMES[o.p]:"SIN PUESTO"}
+function plReport(){
+ var L=plSorted().filter(function(x){return x.m}),t="*LISTADO DE UNIDADES QUE MANTIENEN PLACAS BALÍSTICAS*\n\n";
+ if(!L.length)t+="Ninguno registrado.\n";
+ L.forEach(function(o,i){t+=(i+1)+". "+o.n+" – "+plPuesto(o)+(o.s?" – PLACA: "+o.s:"")+"\n"});
+ return hdr()+t+"\n*TOTAL: "+L.length+"*";
+}
+function plPath(o){return "turnos/"+curKey+"/placas/"+o._id}
+function plSet(o,m){
+ if(db&&o._id){db.doc(plPath(o)).set({n:o.n,p:o.p,s:o.s||"",m:m,t:o.t}).catch(function(){note("No se pudo guardar.")})}
+ else{o.m=m;localSave();renderPl()}
+}
+function plDel(o){
+ if(db&&o._id){db.doc(plPath(o)).delete().catch(function(){note("No se pudo eliminar.")})}
+ else{P=P.filter(function(x){return x!==o});localSave();renderPl()}
+}
+function plAdd(){
+ var n=$("pn").value.trim();if(!n){note("Escribe el nombre y rango.");return}
+ var o={n:n,p:+$("pp").value,s:$("ps").value.trim(),m:true,t:Date.now()};
+ $("pn").value="";$("ps").value="";$("pn").focus();
+ if(db){db.collection("turnos/"+curKey+"/placas").add(o).then(function(){note("Agregado a la lista.")},function(){note("No se pudo agregar.")})}
+ else{o._id="l"+o.t;P.push(o);localSave();renderPl();note("Agregado a la lista.")}
+}
+function subPl(k){
+ unL=db.collection("turnos/"+k+"/placas").onSnapshot(function(snap){
+  if(k!==curKey)return;
+  P=snap.docs.map(function(d){var x=d.data();x._id=d.id;return x});renderPl();
+ },function(){});
+}
+function renderPl(){
+ var box=$("plist");box.textContent="";
+ var L=plSorted(),n=L.filter(function(x){return x.m}).length;
+ $("cp").textContent=String(n);
+ if(!L.length){var e=document.createElement("div");e.className="empty";e.textContent="Aún no hay personal registrado en este turno";box.appendChild(e);return}
+ var c=document.createElement("div");c.className="msg";c.textContent="Mantienen placas: "+n+" de "+L.length;box.appendChild(c);
+ L.forEach(function(o){
+  var d=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small"),r=document.createElement("div"),tg=document.createElement("button"),dl=document.createElement("button"),arm=false;
+  d.className="pr";r.className="row";
+  b.textContent=o.n;sm.textContent=plPuesto(o)+(o.s?" · Placa: "+o.s:"");
+  tg.textContent=o.m?"✅ Mantiene placas":"↩️ Devuelta";if(o.m)tg.className="ok";
+  tg.onclick=function(){plSet(o,!o.m)};
+  dl.textContent="Eliminar";dl.style.color="#dc2626";
+  dl.onclick=function(){if(!arm){arm=true;dl.textContent="Toca otra vez";setTimeout(function(){arm=false;dl.textContent="Eliminar"},3000);return}plDel(o)};
+  r.appendChild(tg);r.appendChild(dl);d.appendChild(b);d.appendChild(sm);d.appendChild(r);box.appendChild(d);
+ });
+}
+function savePlRep(txt,n){
+ var o={t:Date.now(),d:curDate,s:curShift,tp:"placas",r:n,l:0,txt:txt,sup:CFG.sup,of:CFG.of};
+ if(db){db.collection("reportes").add(o).then(function(){note("Listado guardado en el historial.")},function(){note("No se pudo guardar el listado.")})}
+ else{H.unshift(o);try{localStorage.setItem("puestos-rep-v1",JSON.stringify(H))}catch(e){}renderHist();note("Listado guardado en el historial.")}
+}
+(function(){
+ var sel=$("pp"),o0=document.createElement("option");o0.value="-1";o0.textContent="(Sin puesto)";sel.appendChild(o0);
+ NAMES.forEach(function(nm,i){var op=document.createElement("option");op.value=i;op.textContent=(i+1)+". "+nm;sel.appendChild(op)});
+ $("padd").onclick=plAdd;
+ 
+ $("prep").onclick=function(){
+  var txt=plReport(),n=P.filter(function(x){return x.m}).length,ta=$("pta");
+  ta.value=txt;ta.style.display="block";savePlRep(txt,n);ta.scrollIntoView({block:"center"});
+  try{navigator.clipboard.writeText(txt).then(function(){note("Listado copiado y guardado en el historial.")},function(){ta.select();note("Listado guardado. Mantén presionado el texto para copiarlo.")})}
+  catch(e){ta.select();note("Listado guardado. Mantén presionado el texto para copiarlo.")}
+ };
+})();
+function subHist(){
+ db.collection("reportes").orderBy("t","desc").limit(300).onSnapshot(function(snap){H=snap.docs.map(function(d){var x=d.data();x._id=d.id;return x});renderHist()},function(){});
+}
+$("list").addEventListener("click",function(e){
+ var t=e.target.closest(".t");if(!t)return;
+ var i=+t.dataset.i,k=t.dataset.k,s=get(i),o={r:!!s.r,c:!!s.c,rt:s.rt||0,ct:s.ct||0,t:Date.now()};
+ o[k]=!s[k];o[k+"t"]=Date.now();setDoc(i,o);
+});
+$("seg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;seg=b.dataset.v;render()});
+$("flt").onclick=function(){onlyPend=!onlyPend;render()};
+$("shifts").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.s!==curShift)switchTurno(curDate,b.dataset.s)});
+$("fdate").onchange=function(){if(this.value&&this.value!==curDate)switchTurno(this.value,curShift)};
+$("now").onclick=function(){var t=nowTurno();switchTurno(t.d,t.s)};
+$("fsup").oninput=cfgChange;$("fof").oninput=cfgChange;
+$("rep").onclick=function(){
+ var ta=$("ta"),txt=report();
+ ta.value=txt;ta.style.display="block";saveRep(txt);
+ try{navigator.clipboard.writeText(txt).then(function(){note("Reporte copiado y guardado en el historial.")},function(){ta.select();note("Reporte guardado. Mantén presionado el texto para copiarlo.")})}
+ catch(e){ta.select();note("Reporte guardado. Mantén presionado el texto para copiarlo.")}
+};
+var armed=false,rb=$("rst");
+rb.onclick=function(){
+ if(!armed){armed=true;rb.textContent="Toca otra vez para confirmar";setTimeout(function(){armed=false;rb.textContent="Reiniciar turno"},3000);return}
+ armed=false;rb.textContent="Reiniciar turno";
+ saveRep(report());
+ for(var i=0;i<16;i++)setDoc(i,{r:false,c:false,rt:0,ct:0,t:Date.now()});
+};
+try{var hv=JSON.parse(localStorage.getItem("puestos-rep-v1"));if(hv){H=hv;renderHist()}}catch(e){}
+var t0=nowTurno();switchTurno(t0.d,t0.s);
+if(!isConfigured()){
+ note("Firebase aún no está configurado: modo local (cada teléfono guarda lo suyo).");
+}else{
+ makeDb().then(function(x){db=x;H=[];subHist();subTurno()}).catch(function(){note("No se pudo conectar con Firebase: modo local.")});
+}
+</script>
+<script>setTimeout(function(){var t=document.getElementById("sTitle");if(t&&!t.textContent){document.getElementById("msg").textContent="⚠️ La página no pudo iniciar. Ábrela en el navegador (Chrome/Safari) con su enlace."}},2500)</script>
+</body>
+</html>
